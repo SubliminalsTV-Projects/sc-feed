@@ -912,6 +912,7 @@ export async function fetchRedditDevComment(url: string): Promise<{ body: string
 
 export const YT_FEEDS = [
   { channelId: 'UCTeLqJq1mXUX5WWoNXLmOIA', file_id: 'sc-youtube',    label: 'SC YouTube',    source: 'Star Citizen',  defaultTitle: 'Star Citizen Video' },
+  { channelId: 'UCU-xYE7KrmqarZ3Lqu2PK_w', file_id: 'sc-youtube',    label: 'SC YouTube',    source: 'Squadron 42',   defaultTitle: 'Squadron 42 Video' },
   { channelId: 'UCK2D42bb2isF77-lbNPCpXA', file_id: 'subliminalstv', label: 'SubliminalsTV', source: 'SubliminalsTV', defaultTitle: 'SubliminalsTV Video' },
 ] as const
 
