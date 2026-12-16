@@ -13,6 +13,20 @@ export type PatchNote = {
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    version: '0.1.5',
+    date: '2026-12-16',
+    title: 'Squadron 42 on YouTube',
+    sections: [
+      {
+        heading: "What's new",
+        items: [
+          '**Squadron 42 videos** — new videos from the official Squadron 42 YouTube channel now show in the SC YouTube column, next to the Star Citizen ones.',
+          '**Discord bot ping menu** — the bot page now explains /feed menu, a pinned menu where each member picks which feeds ping them.',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.1.4',
     date: '2026-10-21',
     title: 'Quiet fixes',
