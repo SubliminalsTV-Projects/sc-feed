@@ -73,7 +73,8 @@ async function main() {
     return { jar, send, session: async () => (await send('/api/auth/session')).json() }
   }
 
-  async function signIn(provider: Provider, profile: Profile) {
+  // iss: Discord names itself in its reply since 2026-12-29. Not every reply has to carry it.
+  async function signIn(provider: Provider, profile: Profile, iss = provider === 'discord' ? 'https://discord.com' : '') {
     person = profile
     const b = browser()
     const { csrfToken } = await (await b.send('/api/auth/csrf')).json()
@@ -83,7 +84,7 @@ async function main() {
       .setProtectedHeader({ alg: 'RS256', kid: 'k' }).setIssuer(ISSUER[provider]).setAudience(provider === 'google' ? 'g-id' : 't-id')
       .setSubject('42').setIssuedAt().setExpirationTime('1h').sign(privateKey)
     const state = asked.get('state')
-    const done = await b.send(`/api/auth/callback/${provider}?code=c${state ? `&state=${encodeURIComponent(state)}` : ''}`)
+    const done = await b.send(`/api/auth/callback/${provider}?code=c${state ? `&state=${encodeURIComponent(state)}` : ''}${iss && `&iss=${encodeURIComponent(iss)}`}`)
     const session = await b.session()
     return { to: done.headers.get('location') ?? '', user: session?.user ?? null, later: (await b.session())?.user ?? null }
   }
@@ -91,6 +92,8 @@ async function main() {
     ({ id: '42', username: 'someone', discriminator: '0', avatar, email, ...(verified !== undefined && { verified }) })
 
   console.log('Signing in')
+  check('Discord, reply without its name: signed in', !!(await signIn('discord', discord('someone@site.test', true), '')).user)
+  check("Discord, reply with somebody else's name: refused", !(await signIn('discord', discord('someone@site.test', true), 'https://evil.test')).user)
   // The allowed case first: if this fails, every "refused" below proves nothing.
   let r = await signIn('discord', discord(owner, true))
   check('Discord, confirmed owner address: owner, and still signed in on the next visit', r.user?.role === 'owner' && r.later?.role === 'owner')

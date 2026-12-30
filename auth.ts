@@ -27,7 +27,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Google({ clientId: process.env.AUTH_GOOGLE_ID, clientSecret: process.env.AUTH_GOOGLE_SECRET }),
     Twitch({ clientId: process.env.TWITCH_CLIENT_ID, clientSecret: process.env.TWITCH_CLIENT_SECRET }),
-    Discord({ clientId: process.env.DISCORD_OAUTH_CLIENT_ID, clientSecret: process.env.DISCORD_OAUTH_CLIENT_SECRET }),
+    // issuer: Discord names itself in its replies since 2026-12-29. Without it, Auth.js expects its own
+    // placeholder name and refuses every Discord sign-in.
+    Discord({ issuer: 'https://discord.com', clientId: process.env.DISCORD_OAUTH_CLIENT_ID, clientSecret: process.env.DISCORD_OAUTH_CLIENT_SECRET }),
   ],
   pages: { signIn: '/login', error: '/login' },
   callbacks: {
