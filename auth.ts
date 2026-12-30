@@ -2,6 +2,7 @@ import NextAuth, { type DefaultSession } from 'next-auth'
 import Google from 'next-auth/providers/google'
 import Twitch from 'next-auth/providers/twitch'
 import Discord from 'next-auth/providers/discord'
+import { verifiedEmail } from '@/lib/verified-email'
 
 declare module 'next-auth' {
   interface Session {
@@ -30,10 +31,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   pages: { signIn: '/login', error: '/login' },
   callbacks: {
-    async signIn({ user }) { return !!user.email },
-    async jwt({ token, user }) {
+    async signIn({ account, profile }) {
+      // Any account with a confirmed email may sign in. Without one, the login page says what to do.
+      const provider = account?.provider ?? ''
+      if (verifiedEmail(provider, profile)) return true
+      return `/login?signin_error=${encodeURIComponent(provider)}`
+    },
+    async jwt({ token, account, profile }) {
       const t = token as Record<string, unknown>
-      if (user?.email) t.role = ROLES[user.email] ?? 'guest'
+      if (account) {
+        const email = verifiedEmail(account.provider, profile)
+        t.role = (email && ROLES[email]) || 'guest'
+        t.emailVerified = !!email
+      } else if (t.emailVerified !== true && String(t.picture ?? '').startsWith('https://cdn.discordapp.com/')) {
+        // A Discord session from before the check above. It renews itself and its role is stored in
+        // it, so end it: signing in again goes through the check. Those sessions don't record the
+        // provider, but Auth.js gives every Discord user (and nobody else) a picture on this host.
+        return null
+      }
       return token
     },
     async session({ session, token }) {

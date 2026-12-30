@@ -42,6 +42,13 @@ const PROVIDERS = [
   { id: 'twitch',  label: 'Continue with Twitch',  Icon: TwitchIcon },
 ]
 
+// auth.ts sends people back here when their provider has not confirmed their email address.
+const SIGNIN_ERROR: Record<string, string> = {
+  discord: "Discord says the email address on your account isn't confirmed yet. In Discord, open User Settings, then My Account, and confirm your email.",
+  google: "Google says the email address on your account isn't confirmed yet. Confirm it in your Google account settings.",
+  twitch: "Twitch didn't give us a confirmed email address for your account. Confirm your email in your Twitch settings.",
+}
+
 export default function LoginPage() {
   // Honor the saved theme. ScFeedView (which applies the .light class on <html>) isn't mounted
   // on this standalone page, so we read the same localStorage key it writes and apply the class
@@ -52,6 +59,11 @@ export default function LoginPage() {
     const isLight = (() => { try { return localStorage.getItem('sc-feed-theme') === 'light' } catch { return false } })()
     if (isLight) document.documentElement.classList.add('light')
     setLight(isLight)
+  }, [])
+  const [signInError, setSignInError] = useState<string | null>(null)
+  useEffect(() => {
+    const provider = new URLSearchParams(window.location.search).get('signin_error')
+    if (provider && Object.hasOwn(SIGNIN_ERROR, provider)) setSignInError(SIGNIN_ERROR[provider])
   }, [])
   const logo = light ? '/logos/[SCFeed][Logo][Black][Color].svg' : '/logos/[SCFeed][Logo][White][Color].svg'
 
@@ -70,6 +82,13 @@ export default function LoginPage() {
               Your Star Citizen news, all in one place.
             </p>
           </div>
+
+          {signInError && (
+            <div role="alert" className="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-[12.5px] font-body leading-relaxed text-on-surface">
+              <p className="font-bold mb-1">We couldn&apos;t sign you in.</p>
+              <p>{signInError} Then sign in here again.</p>
+            </div>
+          )}
 
           {/* Providers */}
           <div className="flex flex-col gap-2.5">
